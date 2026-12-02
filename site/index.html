@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A-10 Thunderbolt II — a study in one-to-one scale</title>
+<meta name="description" content="A one-to-one digital study of the Fairchild Republic A-10 Thunderbolt II: a 360° turntable, a general-arrangement drawing, close-ups and the paint scheme, all rendered from one Blender model.">
+<meta name="theme-color" content="#040404">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="A-10 Thunderbolt II — a study in one-to-one scale">
+<meta property="og:image" content="img/stills/hero-1600.webp">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <a class="mark" href="#top" aria-label="A-10 Thunderbolt II, back to top">
+    <span class="mark-a">A-10</span><span class="mark-b">Thunderbolt <i>II</i></span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#premise">Premise</a>
+    <a href="#figures">Figures</a>
+    <a href="#drawing">Drawing</a>
+    <a href="#details">Details</a>
+    <a href="#scheme">Scheme</a>
+    <a href="#build">Build</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- 00 · turntable -->
+<section class="hero" id="top">
+  <canvas class="tt" id="tt" tabindex="0" role="img"
+          aria-label="Studio turntable render of the A-10 model. Drag, or use the arrow keys, to rotate."></canvas>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-load" id="load" aria-hidden="true"><span></span></div>
+
+  <div class="hero-copy">
+    <p class="kicker">A study in one-to-one scale <span class="zh">一比一研究</span></p>
+    <h1>Thunderbolt <em>II</em></h1>
+    <p class="hero-sub">Fairchild Republic A-10 · close air support · first flight 10 May 1972</p>
+  </div>
+
+  <dl class="hero-dims">
+    <div><dt>Length</dt><dd>16.26<small>m</small></dd></div>
+    <div><dt>Span</dt><dd>17.53<small>m</small></dd></div>
+    <div><dt>Height</dt><dd>4.47<small>m</small></dd></div>
+  </dl>
+
+  <div class="tape" aria-hidden="true">
+    <div class="tape-read"><span class="tape-k">View</span><span id="brg">322</span><span class="tape-deg">°</span></div>
+    <div class="tape-win"><div class="tape-strip" id="tape"></div></div>
+    <div class="tape-caret"></div>
+  </div>
+  <p class="hint" id="hint" aria-hidden="true">Drag to rotate</p>
+</section>
+
+<!-- 01 · premise -->
+<section class="sec premise" id="premise">
+  <div class="wrap">
+    <p class="label" data-reveal><span class="no">01</span>Premise<span class="zh">前言</span></p>
+    <p class="lede" data-reveal>Most aircraft are drawn around an engine. This one was drawn around&nbsp;a&nbsp;<em>gun</em>.</p>
+    <div class="cols" data-reveal>
+      <p>The GAU-8/A Avenger is a seven-barrel, 30-millimetre rotary cannon nearly six metres long. It sits low in the nose, offset to port so that the barrel in the firing position lies on the centreline, and its recoil runs straight down the aircraft. The nose gear moves over to starboard to make room.</p>
+      <p>The rest follows from the job. A thick, straight wing for lift at low speed and tight turns near the ground. Engines carried high on the rear fuselage, away from debris thrown up on rough strips. Twin fins that screen the exhaust. A titanium tub around the pilot.</p>
+      <p>Everything on this page comes from one digital model, built from scratch against published dimensions and a three-view drawing, then lit and rendered on a GPU in a home lab. The turntable, the drawing and the close-ups are the same geometry, seen in different ways.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · figures -->
+<section class="sec figures" id="figures">
+  <div class="wrap">
+    <p class="label" data-reveal><span class="no">02</span>Figures<span class="zh">数据</span></p>
+    <div class="fig-grid" data-reveal>
+      <div class="fig"><p class="v">16.26<small>m</small></p><p class="k">Length</p></div>
+      <div class="fig"><p class="v">17.53<small>m</small></p><p class="k">Wingspan</p></div>
+      <div class="fig"><p class="v">4.47<small>m</small></p><p class="k">Height</p></div>
+      <div class="fig"><p class="v">47.0<small>m²</small></p><p class="k">Wing area</p></div>
+      <div class="fig"><p class="v"><span class="x">2 ×</span>40.3<small>kN</small></p><p class="k">Thrust · General Electric TF34-GE-100A turbofans</p></div>
+      <div class="fig"><p class="v">30<small>mm</small></p><p class="k">GAU-8/A Avenger · seven barrels</p></div>
+      <div class="fig"><p class="v">1,174</p><p class="k">Rounds carried</p></div>
+      <div class="fig"><p class="v">11</p><p class="k">Hardpoints · eight under the wing, three under the fuselage</p></div>
+    </div>
+    <p class="note" data-reveal>Published figures for the aircraft. The model measures 16.35 × 17.53 × 4.50&nbsp;m, the extra length being the gun muzzle.</p>
+  </div>
+</section>
+
+<!-- 03 · drawing -->
+<section class="sec paper" id="drawing">
+  <div class="wrap">
+    <p class="label" data-reveal><span class="no">03</span>General arrangement<span class="zh">三视图</span></p>
+    <div class="paper-head" data-reveal>
+      <h2>Three views, one&nbsp;scale.</h2>
+      <p>Line work traced by Blender’s Freestyle renderer straight from the model’s geometry: silhouettes and creases solid, hidden edges dashed. All three views share one scale, and every dimension is measured on the model.</p>
+    </div>
+
+    <div class="sheet" data-reveal>
+      <div class="zones zones-x" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+      <div class="zones zones-y" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+      <div class="sheet-grid">
+        <figure class="view" data-view="top">
+          <div class="view-box"><img src="img/drawing/top.webp" width="1860" height="1860" alt="Plan view: line drawing of the A-10 seen from above, nose to the right." loading="lazy"></div>
+          <figcaption><span>A</span>Plan</figcaption>
+        </figure>
+        <div class="sheet-col">
+          <figure class="view" data-view="side">
+            <div class="view-box"><img src="img/drawing/side.webp" width="1860" height="580" alt="Starboard elevation: line drawing of the A-10 from the right side." loading="lazy"></div>
+            <figcaption><span>B</span>Starboard elevation</figcaption>
+          </figure>
+          <figure class="view" data-view="front">
+            <div class="view-box"><img src="img/drawing/front.webp" width="1860" height="580" alt="Front elevation: line drawing of the A-10 seen nose-on." loading="lazy"></div>
+            <figcaption><span>C</span>Front elevation</figcaption>
+          </figure>
+          <table class="title-block">
+            <tr><td colspan="2" class="tb-title">A-10 Thunderbolt II<span>General arrangement</span></td></tr>
+            <tr><td><i>Units</i>metres</td><td><i>Scale</i>common to all views</td></tr>
+            <tr><td><i>Source</i>measured on model</td><td><i>Drawn</i>Blender 5.3 · Freestyle</td></tr>
+            <tr><td><i>Date</i>2026-12-02</td><td><i>Sheet</i>1 of 1</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · details -->
+<section class="sec details" id="details">
+  <div class="wrap">
+    <p class="label" data-reveal><span class="no">04</span>Details<span class="zh">细节</span></p>
+    <h2 class="sec-title" data-reveal>Where the job <em>shows</em>.</h2>
+
+    <div class="plates">
+      <figure class="plate p1" data-reveal>
+        <a class="plate-img" href="img/stills/gun.webp" data-lb><img src="img/stills/gun-1200.webp" width="1200" height="800" alt="Close-up of the seven-barrel gun muzzle under the nose." loading="lazy"></a>
+        <figcaption><span class="fno">Fig. 1</span><b>The muzzle</b>Seven barrels turning as one. Only the barrel at nine o’clock fires, and that position is on the aircraft’s centreline.</figcaption>
+      </figure>
+      <figure class="plate p2" data-reveal>
+        <a class="plate-img" href="img/stills/cockpit.webp" data-lb><img src="img/stills/cockpit-1200.webp" width="1200" height="800" alt="The bubble canopy and cockpit seen from above and in front." loading="lazy"></a>
+        <figcaption><span class="fno">Fig. 2</span><b>Canopy</b>A bubble canopy set high on the nose for a clear view down and to the sides.</figcaption>
+      </figure>
+      <figure class="plate p3" data-reveal>
+        <a class="plate-img" href="img/stills/intake.webp" data-lb><img src="img/stills/intake-1200.webp" width="1200" height="800" alt="The port engine intake with its fan blades and spinner." loading="lazy"></a>
+        <figcaption><span class="fno">Fig. 3</span><b>TF34 intake</b>High-bypass turbofans on pylons above the fuselage, between the wing and the tail.</figcaption>
+      </figure>
+      <figure class="plate p4" data-reveal>
+        <a class="plate-img" href="img/stills/tail.webp" data-lb><img src="img/stills/tail-1200.webp" width="1200" height="800" alt="The twin fins and horizontal tail seen from behind and to starboard." loading="lazy"></a>
+        <figcaption><span class="fno">Fig. 4</span><b>Twin fins</b>Two fins and the horizontal tail screen the engine exhaust from the side and from below.</figcaption>
+      </figure>
+      <figure class="plate p5" data-reveal>
+        <a class="plate-img" href="img/stills/gear.webp" data-lb><img src="img/stills/gear-1200.webp" width="1200" height="800" alt="Low view of a main landing-gear wheel under its wing pod." loading="lazy"></a>
+        <figcaption><span class="fno">Fig. 5</span><b>Main gear</b>The wheels retract forward into pods under the wing and stay partly exposed, so a wheels-up landing does less harm.</figcaption>
+      </figure>
+      <figure class="plate p6" data-reveal>
+        <a class="plate-img" href="img/stills/underside.webp" data-lb><img src="img/stills/underside-1200.webp" width="1200" height="800" alt="The nose seen from below, with the gun and the offset nose gear." loading="lazy"></a>
+        <figcaption><span class="fno">Fig. 6</span><b>From below</b>The gun to port, the nose gear to starboard, and the dark false canopy painted underneath.</figcaption>
+      </figure>
+      <figure class="plate p7" data-reveal>
+        <a class="plate-img" href="img/stills/wing.webp" data-lb><img src="img/stills/wing-1200.webp" width="1200" height="800" alt="The port wing from above, with its national insignia and split control surfaces." loading="lazy"></a>
+        <figcaption><span class="fno">Fig. 7</span><b>The wing</b>Straight, thick and generous in area. The trailing edge carries flaps and split ailerons that open as airbrakes.</figcaption>
+      </figure>
+      <figure class="plate p8" data-reveal>
+        <a class="plate-img" href="img/stills/exhaust.webp" data-lb><img src="img/stills/exhaust-1200.webp" width="1200" height="800" alt="Both engine exhausts seen from behind, between the fins." loading="lazy"></a>
+        <figcaption><span class="fno">Fig. 8</span><b>Exhausts</b>Hot gas leaves above the tailplane, so the structure blocks much of it from view from the ground.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- interlude -->
+<section class="interlude" aria-label="Studio render of the A-10">
+  <img src="img/stills/hero-1600.webp" srcset="img/stills/hero-1600.webp 1600w, img/stills/hero.webp 2400w" sizes="100vw" width="2400" height="1350" alt="The A-10 model in a dark studio, three-quarter front view." loading="lazy">
+  <p class="interlude-q" data-reveal>Low, slow, <em>and built to come home.</em></p>
+</section>
+
+<!-- 05 · scheme -->
+<section class="sec scheme" id="scheme">
+  <div class="wrap scheme-grid">
+    <figure class="plan" data-reveal>
+      <img src="img/stills/plan-1400.webp" srcset="img/stills/plan-1400.webp 1400w, img/stills/plan.webp 2400w" sizes="(min-width: 960px) 55vw, 100vw" width="2400" height="2400" alt="Top-down colour render of the A-10 showing the two-tone grey paint, nose to the right." loading="lazy">
+    </figure>
+    <div class="scheme-copy">
+      <p class="label" data-reveal><span class="no">05</span>Scheme<span class="zh">涂装</span></p>
+      <h2 class="sec-title" data-reveal>Two greys, <em>one shader</em>.</h2>
+      <p data-reveal>The paint is a single procedural shader. Skin that faces the sky takes the darker grey and skin that faces the ground the lighter one, with low-frequency noise softening the boundary so the airframe reads flat against both. Panel lines are projected onto the skin from the reference drawing. The markings are separate decals, shrink-wrapped to the surface.</p>
+      <ul class="swatches" data-reveal>
+        <li><span class="chip" style="--c:#656c73"></span><b>FS 36320</b><span class="sw-name">Dark Ghost Grey</span><code>#656C73</code><span class="sw-use">upper surfaces</span></li>
+        <li><span class="chip" style="--c:#9299a0"></span><b>FS 36375</b><span class="sw-name">Light Ghost Grey</span><code>#9299A0</code><span class="sw-use">sides and undersides</span></li>
+        <li><span class="chip" style="--c:#4d5256"></span><b>FS 36118</b><span class="sw-name">Gunship Grey</span><code>#4D5256</code><span class="sw-use">markings, false canopy</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · build -->
+<section class="sec build" id="build">
+  <div class="wrap">
+    <p class="label" data-reveal><span class="no">06</span>Build<span class="zh">制作</span></p>
+    <h2 class="sec-title" data-reveal>How it was <em>made</em>.</h2>
+    <ol class="log" data-reveal>
+      <li><span class="step">Reference</span><p>Published dimensions and a three-view drawing, scaled to one-to-one and set up as projectors around the model.</p></li>
+      <li><span class="step">Geometry</span><p>Every part generated in Python. The fuselage is lofted through superellipse cross-sections, the wing and tail through NACA sections, and booleans cut the cockpit and wheel wells.</p></li>
+      <li><span class="step">Surface</span><p>One procedural paint shader, panel lines projected from the reference, and decals for the insignia and tail codes.</p></li>
+      <li><span class="step">Light</span><p>A five-light studio rig that orbits with the camera, so the light stays fixed to the viewer all the way round the turntable.</p></li>
+      <li><span class="step">Render</span><p>Cycles with OptiX. 180 turntable frames at 1920 × 1080, about seven seconds each.</p></li>
+    </ol>
+    <dl class="stack" data-reveal>
+      <div><dt>Objects</dt><dd>242</dd></div>
+      <div><dt>Vertices</dt><dd>60,644</dd></div>
+      <div><dt>Materials</dt><dd>27</dd></div>
+      <div><dt>Software</dt><dd>Blender 5.3</dd></div>
+      <div><dt>GPU</dt><dd>RTX 2080 Ti</dd></div>
+      <div><dt>Driven by</dt><dd>An AI agent over MCP</dd></div>
+    </dl>
+    <p class="credits" data-reveal>Panel-line reference: <a href="https://commons.wikimedia.org/wiki/File:Fairchild_Republic_A-10_Thunderbolt_II_3-view.svg">Fairchild Republic A-10 Thunderbolt II three-view</a> by Kaboldy, CC BY-SA 3.0, via Wikimedia Commons. Specifications from published sources. Typefaces: Instrument Serif, Geist and Geist Mono, SIL Open Font License. Renders and drawings on this page: CC BY-SA 4.0. Code: MIT. <a href="https://github.com/seamys/a10-thunderbolt-ii">Source on GitHub</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <span>A-10 Thunderbolt II · a study in one-to-one scale</span>
+  <span>Rendered 2026-12-02 · <a href="https://github.com/seamys/a10-thunderbolt-ii">Source on GitHub</a></span>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Image viewer">
+  <figure>
+    <img id="lb-img" alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+  <button class="lb-btn lb-prev" id="lb-prev" aria-label="Previous image">←</button>
+  <button class="lb-btn lb-next" id="lb-next" aria-label="Next image">→</button>
+  <button class="lb-btn lb-close" id="lb-close" aria-label="Close">Close</button>
+</dialog>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
