@@ -40,6 +40,8 @@ STILLS = {
     "wing":      ((2.6, 13.0, 9.6), (-0.6, 6.4, 2.4), 42, (2000, 1333)),
     "underside": ((10.4, -4.2, 0.35), (5.3, 0.0, 1.45), 35, (2000, 1333)),
     "exhaust":   ((-10.5, 0.6, 4.6), (-4.5, 0.6, 3.2), 50, (2000, 1333)),
+    "loadout-port": ((6.5, 13.5, 0.9), (0, 2.6, 1.35), 32, (2400, 1350)),
+    "loadout-starboard": ((6.5, -13.5, 0.9), (0, -2.6, 1.35), 32, (2400, 1350)),
 }
 
 
@@ -185,9 +187,19 @@ def still(name, res=None, samples=160, fmt="WEBP", quality=84, tag=""):
     os.makedirs(f"{OUT}/stills", exist_ok=True)
     ext = {"WEBP": "webp", "JPEG": "jpg", "PNG": "png"}[fmt]
     path = f"{OUT}/stills/{name}{tag}.{ext}"
-    secs = _render(path, res or full, samples, fmt, quality)
-    rig.rotation_euler = (0, 0, 0)
-    sc.camera = bpy.data.objects["Studio_Cam"]
+    fill = bpy.data.objects["Studio_Fill"]
+    saved_fill = fill.location.copy(), fill.rotation_euler.copy(), fill.data.energy
+    try:
+        if name.startswith("loadout-"):
+            # Skim a broad fill below the near wing to reveal details in the overhang.
+            fill.location = _polar(-12, -3, 9)
+            _aim(fill, (0, 0, 1.45))
+            fill.data.energy = 520
+        secs = _render(path, res or full, samples, fmt, quality)
+    finally:
+        fill.location, fill.rotation_euler, fill.data.energy = saved_fill
+        rig.rotation_euler = (0, 0, 0)
+        sc.camera = bpy.data.objects["Studio_Cam"]
     return {"file": path, "seconds": secs}
 
 
@@ -250,6 +262,8 @@ def batch():
     log = []
     setup()
     for name in STILLS:
+        if name.startswith("loadout-"):
+            continue  # These plates use the separate scene with the display stores fitted.
         r = still(name)
         log.append(f"still {name}: {r['seconds']} s")
         print(log[-1], flush=True)

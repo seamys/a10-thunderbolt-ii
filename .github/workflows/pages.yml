@@ -25,6 +25,30 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the exhibit in desktop and mobile Chromium
+        env:
+          CHROME: /usr/bin/google-chrome
+          EXTRA_FLAGS: --use-angle=swiftshader --enable-unsafe-swiftshader
+          CHECK_VIEWER: "1"
+        run: |
+          mkdir -p "$RUNNER_TEMP/preview" "$RUNNER_TEMP/captures"
+          ln -s "$GITHUB_WORKSPACE/site" "$RUNNER_TEMP/preview/a10-thunderbolt-ii"
+          python3 -m http.server 8370 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview" > "$RUNNER_TEMP/preview.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:8370/a10-thunderbolt-ii/
+          curl --retry 5 --retry-connrefused --retry-delay 1 --fail --silent "$url" -o /dev/null
+          node tools/shot.mjs "$url" "$RUNNER_TEMP/captures/desktop" 1440 900 top '#viewer-app'
+          node tools/shot.mjs "$url" "$RUNNER_TEMP/captures/mobile" 390 844 top '#viewer-app'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exhibit-browser-checks
+          path: ${{ runner.temp }}/captures/*.png
+          retention-days: 7
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

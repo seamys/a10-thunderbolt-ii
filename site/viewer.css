@@ -1,0 +1,82 @@
+.inspect { min-height: 100svh; }
+.inspect h2 { margin-bottom: clamp(26px, 4vh, 52px); }
+#viewer-app {
+  position: relative;
+  border-block: 1px solid var(--rule-2);
+  background: #090b0c;
+  color: var(--ink);
+  isolation: isolate;
+  color-scheme: dark;
+}
+#viewer-app [hidden] { display: none !important; }
+.inspect-fallback { position: relative; }
+.inspect-fallback img { width: 100%; max-height: 62vh; object-fit: contain; }
+.inspect-fallback p { padding: 12px 18px; margin: 0; font-size: 14px; }
+#viewer-app[data-state="error"] > :not(.inspect-fallback) { display: none; }
+.v-stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(350px, 60svh, 760px);
+  background: radial-gradient(ellipse at 50% 60%, #272b2e 0%, #141719 45%, #090b0c 78%, #040404);
+}
+.v-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.v-canvas:active { cursor: grabbing; }
+.v-canvas:focus-visible { outline-offset: -4px; }
+.v-loading {
+  position: absolute; inset: 0; display: grid; align-content: center; justify-content: center; gap: 12px;
+  background: #101314; color: var(--ink-2); font: 400 12px/1.4 var(--mono); pointer-events: none;
+}
+.v-loading progress { width: 100%; height: 3px; accent-color: var(--acc); }
+#viewer-app[data-state="ready"] .v-loading { display: none; }
+#viewer-app:not([data-state="ready"]) .v-toolbar, #viewer-app:not([data-state="ready"]) .v-strip { visibility: hidden; }
+.v-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding: 14px clamp(12px, 2vw, 28px);
+  border-block: 1px solid var(--rule);
+}
+.v-toolbar label { display: flex; align-items: center; gap: 8px; }
+.v-toolbar label > span, .v-strip { color: #afb6b4; font: 400 12px/1.5 var(--mono); }
+.v-toolbar select, .v-toolbar button, .v-close, #v-part {
+  appearance: auto; border: 1px solid #414743; border-radius: 3px; background: #171b1b;
+  color: var(--ink); font: 450 13px/1.2 var(--sans); padding: 8px 10px; min-height: 38px; cursor: pointer;
+}
+.v-toolbar select { max-width: 100%; }
+.v-buttons { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: 5px; }
+.v-toolbar button[aria-pressed="true"] { background: #20332b; border-color: #68977a; color: #c4fbd1; }
+.v-toolbar button:hover, .v-toolbar select:hover, .v-close:hover { border-color: var(--ink-2); }
+.v-strip { padding: 11px clamp(12px, 2vw, 28px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; }
+.v-strip p { margin: 0; }
+.v-gauges { display: flex; flex-wrap: wrap; gap: 3px 13px; }
+.v-gauges b { font-weight: 400; white-space: nowrap; }
+.v-gauges output { display: inline-block; min-width: 3.4ch; color: var(--acc); font-variant-numeric: tabular-nums; }
+.v-key-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.v-pins { position: absolute; inset: 0; pointer-events: none; }
+#v-part { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px); }
+.v-marker {
+  position: absolute; transform: translate(-50%,-50%); pointer-events: auto; cursor: pointer;
+  height: 28px; min-width: 28px; padding: 0 4px; border-radius: 50%; border: 1px solid var(--acc);
+  color: #c9fdd6; background: #101813eb; font: 500 10px/1 var(--mono);
+}
+.v-marker:hover, .v-marker[aria-expanded="true"] { background: var(--acc); color: #0d150f; z-index: 1; }
+#v-note {
+  position: absolute; inset: auto 14px 14px auto; padding: 14px 40px 14px 16px; width: min(310px, calc(100% - 28px));
+  border: 1px solid #53675c; background: #101612f5; color: #dfe8e0; line-height: 1.4;
+}
+#v-note b { font: 500 16px/1.4 var(--sans); }
+#v-note p { margin: 5px 0 0; font: 400 13px/1.55 var(--sans); color: #c3c8c4; }
+.v-close { position: absolute; top: 4px; right: 5px; background: transparent; border: 0; font-size: 20px; padding: 0; width: 32px; }
+#viewer-app:fullscreen { width: 100vw; height: 100dvh; display: flex; flex-direction: column; }
+#viewer-app:fullscreen .v-stage { flex: 1 1 0; min-height: 0; }
+@media (max-width: 900px) {
+  .v-buttons { margin-inline-start: 0; }
+  .v-toolbar { gap: 8px 14px; }
+}
+@media (max-width: 600px) {
+  .v-stage { height: clamp(275px, 46svh, 470px); }
+  .v-toolbar { align-items: start; padding: 12px; }
+  .v-toolbar label { flex: 1 1 auto; flex-direction: column; align-items: stretch; gap: 3px; }
+  .v-toolbar select, .v-toolbar button { min-height: 42px; }
+  .v-buttons { flex-basis: 100%; }
+  .v-buttons button { flex: 1 0 auto; }
+  .v-strip { gap: 8px; }
+  .v-gauges > span { flex-basis: 100%; }
+}

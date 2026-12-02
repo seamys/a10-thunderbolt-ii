@@ -24,17 +24,18 @@
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const dir = (window.innerWidth * dpr > 1400) ? "1920" : "960";
   const frames = new Array(N);
-  let loaded = 0;
-
+  const inFlight = new Set();
+  const retryAfter = new Map();
   const pad3 = (n) => String(n).padStart(3, "0");
+  const wrap = (i) => ((i % N) + N) % N;
   const src = (i) => `img/tt/${dir}/f_${pad3(i)}.webp`;
 
-  // coarse-to-fine load order: every 12th frame first, then 6th, 3rd, every frame
-  const order = [];
-  const queued = new Set();
-  for (const step of [12, 6, 3, 1]) {
-    for (let i = 0; i < N; i += step) if (!queued.has(i)) { queued.add(i); order.push(i); }
-  }
+  // Keep a few bearings available for fast drags, plus the frames around the current view.
+  // A full turntable decoded at desktop size would otherwise consume over a gigabyte.
+  const bearings = Array.from({ length: 6 }, (_, i) => i * 30);
+  const nearby = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5];
+  let centre = -1;
+  let wanted = [];
 
   let pos = 0;                     // fractional frame index
   let vel = 0;                     // frames per second from a fling
@@ -86,7 +87,7 @@
 
   /* heading tape: relative bearing of the viewer, clockwise from the nose */
   const PPD = 3.2;                 // pixels per degree
-  const marks = { 0: "NOSE", 90: "STBD", 180: "TAIL", 270: "PORT" };
+  const marks = { 0: "tape.nose", 90: "tape.stbd", 180: "tape.tail", 270: "tape.port" };
   function buildTape() {
     let html = "";
     for (let d = -180; d <= 540; d += 5) {
@@ -94,7 +95,7 @@
       const n = ((d % 360) + 360) % 360;
       html += `<i class="${d % 15 === 0 ? "mid" : ""}" style="left:${x}px"></i>`;
       if (d % 30 === 0) {
-        const card = marks[n];
+        const card = marks[n] && window.a10Text(marks[n]);
         html += `<b class="${card ? "card" : ""}" style="left:${x}px">${card || pad3(n)}</b>`;
       }
     }
@@ -111,31 +112,41 @@
     tape.style.transform = `translateX(${win / 2 - (brg + 180) * PPD}px)`;
   }
 
-  function load() {
-    let next = 0, active = 0, first = true;
-    const total = order.length;
-    const pump = () => {
-      while (active < 6 && next < total) {
-        const i = order[next++];
-        active++;
-        const im = new Image();
-        im.decoding = "async";
-        im.src = src(i);
-        const done = () => {
-          active--;
-          loaded++;
-          loadBar.firstElementChild.style.transform = `scaleX(${loaded / N})`;
-          if (loaded === N) loadBar.classList.add("done");
-          pump();
-        };
-        im.decode().then(() => {
-          frames[i] = im;
-          if (first) { first = false; canvas.classList.add("ready"); resize(); }
-          done();
-        }).catch(done);
-      }
-    };
-    pump();
+  function pump() {
+    if (!heroVisible || document.hidden) return;
+    for (const i of wanted) {
+      if (inFlight.size >= 3) break;
+      if (frames[i] || inFlight.has(i) || (retryAfter.get(i) ?? 0) > performance.now()) continue;
+      inFlight.add(i);
+      const im = new Image();
+      im.decoding = "async";
+      im.src = src(i);
+      im.decode().then(() => {
+        if (!wanted.includes(i)) return;
+        frames[i] = im;
+        if (!canvas.classList.contains("ready")) {
+          canvas.classList.add("ready");
+          resize();
+        }
+      }).catch(() => retryAfter.set(i, performance.now() + 30000)).finally(() => {
+        inFlight.delete(i);
+        const count = wanted.filter(k => frames[k]).length;
+        if (!loadBar.classList.contains("done")) {
+          loadBar.firstElementChild.style.transform = `scaleX(${count / wanted.length})`;
+          if (count === wanted.length) loadBar.classList.add("done");
+        }
+        pump();
+      });
+    }
+  }
+
+  function bufferView(i) {
+    if (i !== centre) {
+      centre = i;
+      wanted = [...new Set([...nearby.slice(0, 3).map(d => wrap(i + d)), ...bearings, ...nearby.map(d => wrap(i + d))])];
+      for (let k = 0; k < N; k++) if (!wanted.includes(k)) frames[k] = undefined;
+    }
+    if (!inFlight.size) pump();
   }
 
   function interact() {
@@ -193,16 +204,19 @@
           pos += AUTO_FPS * k * k * dt;
         }
       }
+      const i = wrap(Math.round(pos));
+      bufferView(i);
       draw(false);
-      updateTape(((Math.round(pos) % N) + N) % N);
+      updateTape(i);
     }
     requestAnimationFrame(tick);
   }
 
   if (canvas) {
     buildTape();
+    document.addEventListener("a10:language", buildTape);
     updateTape(0);
-    load();
+    bufferView(0);
     window.addEventListener("resize", resize, { passive: true });
     new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; }, { threshold: 0 })
       .observe(canvas);
@@ -320,38 +334,139 @@
   }
   buildDims();
 
-  /* ------------------------------------------------------------------
-   * Lightbox for the detail plates
-   * ------------------------------------------------------------------ */
+  /* The full-resolution image and its drawing annotations share one transform. */
   const lb = document.getElementById("lb");
+  const stage = document.getElementById("lb-stage");
+  const sheet = document.getElementById("lb-sheet");
   const lbImg = document.getElementById("lb-img");
   const lbCap = document.getElementById("lb-cap");
-  const items = [...document.querySelectorAll("[data-lb]")];
-  let cur = -1;
-  function show(k) {
-    cur = (k + items.length) % items.length;
-    const a = items[cur];
-    const fig = a.closest("figure");
-    lbImg.src = a.getAttribute("href");
-    lbImg.alt = a.querySelector("img").alt;
-    const cap = fig.querySelector("figcaption");
-    lbCap.innerHTML = "";
-    const b = document.createElement("b");
-    b.textContent = cap.querySelector("b").textContent;
-    lbCap.append(b, document.createTextNode(cap.lastChild.textContent.trim()));
+  const items = Array.from(document.querySelectorAll("[data-lb]"));
+  const points = new Map();
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  let current = 0;
+  let scale = 1, offsetX = 0, offsetY = 0;
+
+  function positionSheet() {
+    const limitX = Math.max(0, (sheet.offsetWidth * scale - stage.clientWidth) / 2);
+    const limitY = Math.max(0, (sheet.offsetHeight * scale - stage.clientHeight) / 2);
+    offsetX = clamp(offsetX, -limitX, limitX);
+    offsetY = clamp(offsetY, -limitY, limitY);
+    sheet.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${scale})`;
+    sheet.dataset.scale = String(scale);
+    stage.classList.toggle("zoomed", scale > 1);
+    document.getElementById("lb-minus").disabled = scale <= 1;
+    document.getElementById("lb-plus").disabled = scale >= 6;
   }
-  items.forEach((a, k) => a.addEventListener("click", (e) => {
-    if (!lb.showModal) return;              // very old browsers: follow the link
-    e.preventDefault();
-    show(k);
+
+  function fitImage() {
+    const width = lbImg.naturalWidth, height = lbImg.naturalHeight;
+    if (width && height) {
+      const ratio = Math.min(stage.clientWidth / width, stage.clientHeight / height, 1);
+      sheet.style.width = `${width * ratio}px`;
+      sheet.style.height = `${height * ratio}px`;
+    }
+    scale = 1;
+    offsetX = offsetY = 0;
+    positionSheet();
+  }
+
+  function zoomAt(nextScale, fromX = 0, fromY = 0, toX = fromX, toY = fromY) {
+    const previous = scale;
+    scale = clamp(nextScale, 1, 6);
+    offsetX = toX - (fromX - offsetX) * scale / previous;
+    offsetY = toY - (fromY - offsetY) * scale / previous;
+    positionSheet();
+  }
+
+  function stagePoint(event) {
+    const rect = stage.getBoundingClientRect();
+    return { x: event.clientX - rect.left - rect.width / 2, y: event.clientY - rect.top - rect.height / 2 };
+  }
+
+  function gesture() {
+    const [a, b] = points.values();
+    if (!b) return { ...a, distance: 0 };
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(b.x - a.x, b.y - a.y) };
+  }
+
+  function caption() {
+    const item = items[current];
+    const original = item.closest("figure").querySelector("figcaption");
+    const title = original.querySelector("b");
+    const description = original.querySelector("span[data-i18n$='Body']");
+    lbCap.replaceChildren(title.cloneNode(true));
+    if (description) lbCap.append(document.createTextNode(" " + description.textContent));
+    lbImg.alt = item.querySelector("img").alt;
+  }
+
+  function show(index) {
+    current = (index + items.length) % items.length;
+    const item = items[current];
+    const drawing = item.closest(".view");
+    points.clear();
+    stage.classList.remove("dragging");
+    sheet.querySelectorAll(".dim, .dim-label").forEach(el => el.remove());
+    if (drawing) {
+      for (const overlay of item.querySelectorAll(".dim, .dim-label")) sheet.append(overlay.cloneNode(true));
+    }
+    stage.classList.toggle("drawing", Boolean(drawing));
+    lbImg.src = item.href;
+    caption();
+    fitImage();
+  }
+
+  items.forEach((item, index) => item.addEventListener("click", event => {
+    if (!lb.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     lb.showModal();
+    show(index);
   }));
-  document.getElementById("lb-prev").addEventListener("click", () => show(cur - 1));
-  document.getElementById("lb-next").addEventListener("click", () => show(cur + 1));
+  lbImg.addEventListener("load", fitImage);
+  new ResizeObserver(() => { if (lb.open) fitImage(); }).observe(stage);
+  document.addEventListener("a10:language", () => { if (lb.open) caption(); });
+  document.getElementById("lb-prev").addEventListener("click", () => show(current - 1));
+  document.getElementById("lb-next").addEventListener("click", () => show(current + 1));
   document.getElementById("lb-close").addEventListener("click", () => lb.close());
-  lb.addEventListener("click", (e) => { if (e.target === lb || e.target.tagName === "FIGURE") lb.close(); });
-  lb.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") show(cur - 1);
-    if (e.key === "ArrowRight") show(cur + 1);
+  document.getElementById("lb-fit").addEventListener("click", fitImage);
+  document.getElementById("lb-plus").addEventListener("click", () => zoomAt(scale * 1.5));
+  document.getElementById("lb-minus").addEventListener("click", () => zoomAt(scale / 1.5));
+  lb.addEventListener("close", () => { points.clear(); });
+  lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+  lb.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") show(current - 1);
+    else if (e.key === "ArrowRight") show(current + 1);
+    else if (e.key === "+" || e.key === "=") zoomAt(scale * 1.5);
+    else if (e.key === "-") zoomAt(scale / 1.5);
+    else if (e.key === "0") fitImage();
+    else return;
+    e.preventDefault();
   });
+  stage.addEventListener("wheel", e => {
+    e.preventDefault();
+    const point = stagePoint(e);
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1);
+    zoomAt(scale * Math.exp(-clamp(delta, -600, 600) * 0.002), point.x, point.y);
+  }, { passive: false });
+  stage.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || points.size >= 2) return;
+    stage.setPointerCapture(e.pointerId);
+    points.set(e.pointerId, stagePoint(e));
+    stage.classList.add("dragging");
+  });
+  stage.addEventListener("pointermove", e => {
+    if (!points.has(e.pointerId)) return;
+    const before = gesture();
+    points.set(e.pointerId, stagePoint(e));
+    const after = gesture();
+    const factor = before.distance > 0 && after.distance > 0 ? after.distance / before.distance : 1;
+    zoomAt(scale * factor, before.x, before.y, after.x, after.y);
+  });
+  function releasePoint(e) {
+    points.delete(e.pointerId);
+    if (points.size === 0) stage.classList.remove("dragging");
+  }
+  stage.addEventListener("lostpointercapture", releasePoint);
+  stage.addEventListener("pointercancel", releasePoint);
+  stage.addEventListener("pointerup", releasePoint);
+  document.documentElement.classList.remove("no-js");
 })();

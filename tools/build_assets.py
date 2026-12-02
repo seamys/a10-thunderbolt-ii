@@ -18,7 +18,8 @@ def resized(src, dst, width, q):
     im.resize((width, h), Image.LANCZOS).save(dst, "WEBP", quality=q, method=6)
 
 
-for name in ("gun", "cockpit", "intake", "tail", "gear", "wing", "underside", "exhaust"):
+for name in ("gun", "cockpit", "intake", "tail", "gear", "wing", "underside", "exhaust",
+             "loadout-port", "loadout-starboard"):
     s = raw / "stills" / f"{name}.webp"
     if s.exists():
         shutil.copy2(s, img / "stills" / f"{name}.webp")
